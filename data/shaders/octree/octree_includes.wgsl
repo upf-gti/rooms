@@ -66,10 +66,7 @@ struct StrokeMaterial {
     metallic        : f32,
     emissive        : f32,
     dummy0          : f32,
-    color           : vec4f,
-    // Noise params
-    noise_params    : vec4f,
-    noise_color     : vec4f
+    color           : vec4f
 };
 
 struct PreviewStroke {
@@ -91,7 +88,11 @@ struct Stroke {
     aabb_min        : vec3f,//4
     color_blend_op  : u32,
     aabb_max        : vec3f,
-    edit_list_index : u32, //4
+    edit_list_index : u32, //4,
+    noise_magnitude : f32,
+    pad0            : f32,
+    pad1            : f32,
+    pad2            : f32,
     material        : StrokeMaterial   // 48 bytes
 };
 

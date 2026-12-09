@@ -114,18 +114,9 @@ void StrokeParameters::set_material_metallic(float metallic)
     material.metallic = metallic;
     dirty = true;
 }
-
-void StrokeParameters::set_material_noise(float intensity, float frequency, int octaves)
+void StrokeParameters::set_noise_magnitude(const float noise_scale)
 {
-    material.noise_params.x = intensity != -1.0f ? intensity : material.noise_params.x;
-    material.noise_params.y = frequency != -1.0f ? frequency : material.noise_params.y;
-    material.noise_params.z = octaves   != -1    ? octaves   : material.noise_params.z;
-    dirty = true;
-}
-
-void StrokeParameters::set_material_noise_color(const Color& color)
-{
-    material.noise_color = color;
+    noise_magnitude = noise_scale;
     dirty = true;
 }
 
@@ -238,6 +229,7 @@ void Stroke::get_AABB_intersecting_stroke(const AABB intersection_area,
     resulting_stroke.parameters = parameters;
     resulting_stroke.material = material;
     resulting_stroke.stroke_id = stroke_id;
+    resulting_stroke.noise_magnitude = noise_magnitude;
 
     uint32_t count_to_iterate = edit_count - item_to_exclude;
     for (uint16_t i = 0u; i < count_to_iterate; i++) {

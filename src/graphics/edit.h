@@ -73,8 +73,6 @@ struct StrokeMaterial {
     float dummy0    = 0.0f;
 
     glm::vec4	color           = colors::RED;
-    glm::vec4   noise_params    = glm::vec4(0.0f, 20.0f, 8.0f, 1.0f); // intensity, frequency, octaves, unused
-    Color       noise_color     = colors::WHITE;
 };
 
 /*
@@ -91,6 +89,8 @@ struct sGPUStroke {
     ColorBlendOp    color_blending_op = ColorBlendOp::COLOR_OP_REPLACE;
     glm::vec3	    aabb_max;
     uint32_t        edit_list_index = 0u;// 4
+    float           noise_magnitude = 0.0f;
+    float           padd[3];
     // 48 bytes
     StrokeMaterial material;
 
@@ -103,6 +103,7 @@ class StrokeParameters {
     sdOperation     operation = OP_UNION;
     ColorBlendOp    color_blend_op = COLOR_OP_REPLACE;
     glm::vec4       parameters = { 0.f, -1.f, 1.f, 0.005f };
+    float           noise_magnitude = 0.0f;
     StrokeMaterial  material = {};
 
     bool dirty = false;
@@ -118,8 +119,7 @@ public:
     void set_material_color(const Color& color);
     void set_material_roughness(float roughness);
     void set_material_metallic(float metallic);
-    void set_material_noise(float intensity = -1.0f, float frequency = -1.0f, int octaves = -1);
-    void set_material_noise_color(const Color& color);
+    void set_noise_magnitude(const float noise_scale);
 
     float get_smooth_factor() const { return parameters.w; }
     sdPrimitive get_primitive() const { return primitive; }
@@ -128,6 +128,7 @@ public:
     glm::vec4 get_parameters() const { return parameters; }
     StrokeMaterial& get_material() { return material; }
     const StrokeMaterial& get_material() const { return material; }
+    const float get_noise_magnitude() const { return noise_magnitude; }
 
     bool is_dirty() { return dirty; }
     void set_dirty(bool dirty) { this->dirty = dirty; }
@@ -139,9 +140,11 @@ struct Stroke {
     sdPrimitive     primitive;
     sdOperation     operation;//4
     glm::vec4	    parameters = { 0.f, -1.f, 1.f, 0.f }; // 4
-    glm::vec3	    _dummy_;//4
+    glm::vec3	    aabb_min;//4
     ColorBlendOp    color_blending_op = ColorBlendOp::COLOR_OP_REPLACE;
     glm::vec4	    _dummy2_;//4
+    float           noise_magnitude = 0.0f;
+    float           padd[3];
     // 48 bytes
     StrokeMaterial material;
 
@@ -155,6 +158,7 @@ struct Stroke {
         to_fill.parameters = parameters;
         to_fill.color_blending_op = color_blending_op;
         to_fill.material = material;
+        to_fill.noise_magnitude = noise_magnitude;
     }
 
     AABB get_edit_world_AABB(const uint16_t edit_index) const;

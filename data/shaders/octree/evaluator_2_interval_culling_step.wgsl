@@ -178,7 +178,7 @@ fn compute(@builtin(local_invocation_index) thread_id: u32, @builtin(num_workgro
         if ((is_evaluating_undo_paint || brick_has_paint) && is_current_brick_filled) {
             brick_reevaluate(octree_index, raw_brick_id_count);
         } else if (int_distance > 0.0001) {
-            if (surface_interval.x > 0.0) {
+            if (surface_interval.x > -0.005) {
                 if (is_current_brick_filled) {
                     // delete any brick outside surface that was previosly filled
                     brick_remove(octree_index);
@@ -187,9 +187,9 @@ fn compute(@builtin(local_invocation_index) thread_id: u32, @builtin(num_workgro
                     octree.data[octree_index].tile_pointer = 0;
                     octree.data[octree_index].octant_center_distance = vec2f(10000.0, 10000.0);
                 }
-            } else if (surface_interval.y < 0.0) {
+            } else if (surface_interval.y < -0.005) {
                 brick_remove_and_mark_as_inside(octree_index, is_current_brick_filled);
-            } else if (surface_interval.x < 0.0) {
+            } else if (surface_interval.x < -0.005) {
                 brick_create_or_reevaluate(octree_index, is_current_brick_filled, raw_brick_id_count, is_interior_brick, brick_center);
             }
         }

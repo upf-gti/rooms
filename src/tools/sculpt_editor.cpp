@@ -135,6 +135,7 @@ void SculptEditor::initialize()
         stroke_parameters.set_operation(OP_SMOOTH_UNION);
         stroke_parameters.set_color_blend_operation(COLOR_OP_REPLACE);
         stroke_parameters.set_parameters({ 0.0f, -1.0f, 1.0f, 0.005f });
+        stroke_parameters.set_noise_magnitude(0.001f);
         stroke_manager.change_stroke_params(stroke_parameters, 0u);
     }
 
@@ -844,6 +845,7 @@ void SculptEditor::set_preview_stroke()
     preview_stroke.operation = stroke_parameters.get_operation();
     preview_stroke.parameters = stroke_parameters.get_parameters();
     preview_stroke.edit_count = preview_tmp_edits.size();
+    preview_stroke.noise_magnitude = stroke_parameters.get_noise_magnitude();
 
     AABB stroke_aabb = preview_stroke.get_world_AABB_of_edit_list(preview_tmp_edits);
     preview_stroke.aabb_min = stroke_aabb.center - stroke_aabb.half_size;
@@ -1139,15 +1141,6 @@ void SculptEditor::render_gui()
     changed |= ImGui::SliderFloat("Metallic", &stroke_material.metallic, 0.f, 1.0f);
 
     ImGui::Separator();
-
-    ImGui::Text("Noise");
-    changed |= ImGui::ColorEdit4("Color", &stroke_material.noise_color[0]);
-    changed |= ImGui::SliderFloat("Intensity", &stroke_material.noise_params.x, 0.f, 1.0f);
-    changed |= ImGui::SliderFloat("Frequency", &stroke_material.noise_params.y, 0.f, 50.0f);
-
-    int tmp = static_cast<int>(stroke_material.noise_params.z);
-    changed |= ImGui::SliderInt("Octaves", &tmp, 1, 16);
-    stroke_material.noise_params.z = static_cast<float>(tmp);
 
     if (changed) {
         stroke_parameters.set_dirty(true);
@@ -1644,6 +1637,13 @@ void SculptEditor::init_ui()
         second_row->add_child(smooth_factor_slider);
     }
 
+    // Noise magnitude
+    {
+        ui::Slider2D* smooth_factor_slider = new ui::FloatSlider2D("noise_magnitude", { .path = "data/textures/smooth.png", .fvalue = stroke_parameters.get_noise_magnitude(), .flags = ui::SKIP_VALUE,
+            .fvalue_min = 0.0f, .fvalue_max = 0.005f, .precision = 3 });
+        second_row->add_child(smooth_factor_slider);
+    }
+
     // ** Undo/Redo **
     {
         second_row->add_child(new ui::TextureButton2D("undo", { "data/textures/undo.png" }));
@@ -1751,6 +1751,10 @@ void SculptEditor::bind_events()
 
     Node::bind("smooth_factor", (FuncFloat)[&](const std::string& signal, float value) { stroke_parameters.set_smooth_factor(value); });
     Node::bind("color_override", (FuncFloat)[&](const std::string& signal, float value) { stroke_parameters.set_color_override_factor(value); });
+    Node::bind("noise_magnitude", (FuncFloat)[&](const std::string& signal, float value) {
+        stroke_parameters.set_noise_magnitude(value);
+        spdlog::info(value);
+    });
 
     // Bind colors callback...
 

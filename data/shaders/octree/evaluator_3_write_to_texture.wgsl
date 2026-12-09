@@ -2,7 +2,6 @@
 #include sdf_utils.wgsl
 #include octree_includes.wgsl
 #include material_packing.wgsl
-#include ../noise.wgsl
 
 struct sJobCounters {
     bricks_to_interval_eval_count : atomic<i32>,
@@ -123,6 +122,8 @@ fn compute(@builtin(workgroup_id) group_id: vec3<u32>, @builtin(local_invocation
             }
 
             let texture_coordinates : vec3u = wg_atlas_tile_coord + local_id;
+
+            //result_surface.distance = result_surface.distance - 0.005 * perlin_noise_3d(pos*50.0);
 
             // Note, maybe this can be moved before the barrier, to avoid storing on a empty block
             textureStore(write_sdf, texture_coordinates, vec4f(result_surface.distance));

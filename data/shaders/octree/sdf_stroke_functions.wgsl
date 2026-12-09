@@ -1,4 +1,5 @@
 #include sdf_functions.wgsl
+#include ../noise.wgsl
 
 fn eval_stroke_sphere_union( position : vec3f, current_surface : Surface, stroke_idx : u32, edit_starting_idx : u32, edit_count : u32) -> Surface
 {
@@ -625,6 +626,7 @@ fn evaluate_stroke( position: vec3f, stroke_idx : u32, current_surface : Surface
     let stroke : ptr<storage, Stroke> = &stroke_history.strokes[stroke_idx];
     let stroke_operation : u32 = (*stroke).operation;
     let stroke_primitive : u32 = (*stroke).primitive;
+    let stroke_noise : f32 = (*stroke).noise_magnitude;
 
     let curr_stroke_code : u32 = stroke_primitive | (stroke_operation << 4u);
 
@@ -718,5 +720,10 @@ fn evaluate_stroke( position: vec3f, stroke_idx : u32, current_surface : Surface
         default: {}
     }
 
+    if (abs(result_surface.distance - current_surface.distance) > 0.0001) {
+         // The noise was low frecuency, on the scale of meters, so the magnitude is increased
+        result_surface.distance = result_surface.distance - stroke_noise * perlin_noise_3d(position*50.0);
+    }
+   
     return result_surface;
 }

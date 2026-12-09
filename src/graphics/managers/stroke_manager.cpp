@@ -234,6 +234,7 @@ sStrokeInfluence* StrokeManager::add(std::vector<Edit> new_edits)
         new_stroke.color_blending_op = dirty_stroke_params.get_color_blend_operation();
         new_stroke.parameters = dirty_stroke_params.get_parameters();
         new_stroke.material = dirty_stroke_params.get_material();
+        new_stroke.noise_magnitude = dirty_stroke_params.get_noise_magnitude();
 
         history->push_back(new_stroke);
 
