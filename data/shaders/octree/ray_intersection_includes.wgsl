@@ -17,7 +17,9 @@ struct RayIntersectionInfo
     ray_metallic        : f32,
     ray_roughness       : f32,
     ray_albedo_color    : vec3f,
-    pad1                : u32
+    pad1                : u32,
+    surface_normal      : vec3f,
+    pad2                : u32
 };
 
 struct RaySculptInstances {

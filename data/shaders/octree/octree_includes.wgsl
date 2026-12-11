@@ -42,6 +42,8 @@ const BRICK_IN_USE_FLAG = 0x001u;
 const BRICK_HAS_PREVIEW_FLAG = 0x002u;
 const BRICK_HIDE_FLAG = 0x004u;
 
+const INTERVAL_SURFACE_BOUNDARY = -0.005;
+
 const OCTREE_CHILD_OFFSET_LUT : array<vec3f, 8> = array<vec3f, 8>(
     vec3f(-1.0, -1.0, -1.0),
     vec3f( 1.0, -1.0, -1.0),
@@ -260,7 +262,9 @@ struct GPUReturnResults {
     ray_roughness : f32,
 
     ray_albedo_color : vec3f,
-    pad5 : u32
+    pad5 : u32,
+    surface_normal : vec3f,
+    pad6 : u32
 };
 
 struct GPUReturnResults_Atomic {
@@ -292,7 +296,9 @@ struct GPUReturnResults_Atomic {
     ray_roughness : f32,
 
     ray_albedo_color : vec3f,
-    pad5 : u32
+    pad5 : u32,
+    surface_normal : vec3f,
+    pad6 : u32
 };
 
 struct SculptInstanceData {

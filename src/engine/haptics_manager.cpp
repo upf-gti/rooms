@@ -21,8 +21,10 @@ HapticsManager::HapticsManager() {
     if (config.IsObject()) {
         max_temperature = config["max_temperature"].GetFloat();
         min_temperature = config["min_temperature"].GetFloat();
-        max_rumble = config["max_rumble"].GetFloat();
-        min_rumble = config["min_rumble"].GetFloat();
+        max_lowf_rumble = config["max_lowf_rumble"].GetFloat();
+        min_lowf_rumble = config["min_lowf_rumble"].GetFloat();
+        max_highf_rumble = config["max_highf_rumble"].GetFloat();
+        min_highf_rumble = config["min_highf_rumble"].GetFloat();
 
         rumble_strength = config["rumble_strength"].GetFloat();
 
@@ -41,7 +43,8 @@ HapticsManager::HapticsManager() {
     }
 #endif
     spdlog::info("HAPTICS: temperature range: {} - {} C", min_temperature, max_temperature);
-    spdlog::info("HAPTICS: rumble range: {} - {} Hz", min_rumble, max_rumble);
+    spdlog::info("HAPTICS: Low freq. rumble range: {} - {} Hz", min_lowf_rumble, max_lowf_rumble);
+    spdlog::info("HAPTICS: High freq. rumble range: {} - {} Hz", min_highf_rumble, max_highf_rumble);
     spdlog::info("HAPTCIS: rumble strength {}", rumble_strength);
     spdlog::info("HAPTICS: Connection dir: {} Port: {}", haptics_url, listening_port);
 
@@ -69,30 +72,52 @@ bool HapticsManager::set_connection(const std::string hapt_url,
     return haptic_socket.CreateClientSocket(hapt_url, std::to_string(listening_port), &error_code, false);
 }
 
-void HapticsManager::update_contact_info(const bool contact, const float mat_roughness, const float mat_metalness, const glm::vec3 hand_speed)
+void HapticsManager::update_contact_info(const bool contact, const glm::vec3 surface_normal, const float mat_roughness, const float mat_metalness, const glm::vec3 hand_speed)
 {
     current_status.contact = contact;
 
     float capped_speed = glm::min(glm::length(hand_speed), max_haptic_speed);
     // If the speed is 0, then the frequency should be 0
-    float speed_mult_frequency = std::lerp(haptic_speed_min_multiplayer, haptic_speed_max_multiplayer, capped_speed / max_haptic_speed) * glm::sign(capped_speed);
+    float speed_mult_frequency = std::lerp(haptic_speed_min_multiplayer, haptic_speed_max_multiplayer, capped_speed / max_haptic_speed)* glm::sign(capped_speed);
     // Map of roughnes to rumble Hzs
-    current_status.rumble = (uint8_t)glm::min(std::lerp(min_rumble, max_rumble, mat_roughness) * speed_mult_frequency, 255.0f);
+    current_status.rumble_low_frequency = (uint8_t)glm::min(std::lerp(min_lowf_rumble, max_lowf_rumble, mat_roughness) * speed_mult_frequency, 255.0f);
+
+    // Map the surface bumps to haptic frequency
+    if (stagger_frame_count == 3u && last_surface_normal.length() > 0.0f && surface_normal.length() > 0.0f) {
+        float cos_theta  = (glm::dot(surface_normal, last_surface_normal));
+        // Square the cosine in order to add a slower curve to the haptics
+        float facing = ((cos_theta * cos_theta)) ;
+        spdlog::info("{} : {},{},{}: {},{},{}", facing, last_surface_normal.x, last_surface_normal.y, last_surface_normal.z, surface_normal.x, surface_normal.y, surface_normal.z);
+
+        current_status.rumble_high_frequency = (uint8_t)glm::min(std::lerp(max_highf_rumble, min_highf_rumble, facing) * speed_mult_frequency, 255.0f);
+        stagger_frame_count = 0u;
+    } else {
+        current_status.rumble_high_frequency = 0u;
+        stagger_frame_count++;
+    }
+
     // A full metalic surface should give cold feedback, so close, to 0
     current_status.temperature = (uint8_t)std::lerp(max_temperature, min_temperature, mat_metalness);
+
+    if (!contact) {
+        last_surface_normal = glm::vec3(0.0f);
+    } else {
+        last_surface_normal = surface_normal;
+    }
 }
 
 
 bool HapticsManager::send_update() {
     // Not send message if there is no change to the haptics
     if (old_status.contact == current_status.contact &&
-        old_status.rumble == current_status.rumble &&
+        old_status.rumble_low_frequency == current_status.rumble_low_frequency &&
+        old_status.rumble_high_frequency == current_status.rumble_high_frequency &&
         old_status.temperature == current_status.temperature &&
         (last_sent_message == 2u || last_sent_message == 0u)) {
         // NOTE: UN-COMENT THIS IF YOU WANT TO AVOID SENDING A LOT OF MESSAGES:
         // Since it is UDP and the message can get lost, maybe this is better?
         // If not, we can send each message a certain set of times
-        //return true;
+        return true;
     }
 
     uint8_t HAPTICS_TEMP_DELTA = 4u; // Boundary to signal when a temperature change is significative enought
@@ -110,7 +135,7 @@ bool HapticsManager::send_update() {
             // Update message
             // 90 degrees to the motor that pulls the finger
             // Set slightly different rumbles to each motor
-            message_to_send = message_generator(2, static_cast<uint8_t>(std::max(0, int32_t(current_status.rumble) - int32_t(rumble_difference))), current_status.rumble, 90);
+            message_to_send = message_generator(2, current_status.rumble_low_frequency, current_status.rumble_high_frequency, 90);
             last_sent_message = 2u;
         }
     }

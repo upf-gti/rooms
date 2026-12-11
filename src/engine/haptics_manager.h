@@ -186,7 +186,8 @@ public:
 
     struct sHapticStatus {
         bool contact = false;
-        uint8_t rumble = 0;
+        uint8_t rumble_low_frequency = 0;
+        uint8_t rumble_high_frequency = 0;
         uint8_t temperature = 0;
     };
 
@@ -195,14 +196,20 @@ public:
 
     uint8_t last_sent_message = 0u;
 
+    glm::vec3 last_surface_normal = glm::vec3(0.0f);
+
     // Interpolation parameter
     float max_temperature = 25.0f;
     float min_temperature = 5.0f;
 
-    float max_rumble = 150.0f;
-    float min_rumble = 0.0f;
+    float max_lowf_rumble = 150.0f;
+    float min_lowf_rumble = 0.0f;
+    float max_highf_rumble = 150.0f;
+    float min_highf_rumble = 0.0f;
     float rumble_strength = 60.0f;
     uint8_t rumble_difference = 10u;
+
+    uint8_t stagger_frame_count = 0u;
 
     float max_haptic_speed = 1.2f;
     float haptic_speed_min_multiplayer = 1.0f;
@@ -218,7 +225,7 @@ public:
 
     // NOTE: the roughnes is only percived if the hand is moving. The rumble depends on hand speed * mat_roughness
     //       Metalness does not, only on contact.
-    void update_contact_info(const bool contact, const float mat_roughness, const float mat_metalness, const glm::vec3 hand_speed);
+    void update_contact_info(const bool contact, const glm::vec3 surface_normal, const float mat_roughness, const float mat_metalness, const glm::vec3 hand_speed);
 
     bool send_update();
 };

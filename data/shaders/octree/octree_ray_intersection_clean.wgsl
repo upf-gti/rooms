@@ -17,8 +17,10 @@ fn compute()
     gpu_return_results.ray_metallic = ray_intersection_info.ray_metallic;
     gpu_return_results.ray_roughness = ray_intersection_info.ray_roughness;
     gpu_return_results.ray_albedo_color = ray_intersection_info.ray_albedo_color;
+    gpu_return_results.surface_normal = ray_intersection_info.surface_normal;
 
     // Clean the buffers for the next frame
+    ray_intersection_info.surface_normal = vec3f(0.0);
     ray_intersection_info.intersected = 0u;
     ray_intersection_info.tile_pointer = 0u;
     ray_intersection_info.sculpt_id = 0u;

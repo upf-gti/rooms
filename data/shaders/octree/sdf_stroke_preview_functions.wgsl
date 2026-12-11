@@ -722,7 +722,7 @@ fn evaluate_preview_stroke( position: vec3f, current_surface : Surface, edit_sta
     }
 
     // The noise was low frecuency, on the scale of meters, so the magnitude is increased
-    result_surface.distance = result_surface.distance - stroke_noise * perlin_noise_3d(position*50.0);
+    result_surface.distance = result_surface.distance - stroke_noise * perlin_noise_3d(position*200.0);
 
     return result_surface;
 }

@@ -105,6 +105,16 @@ fn sample_sdf_atlas(atlas_position : vec3f) -> f32
     return textureSampleLevel(read_sdf, texture_sampler, atlas_position, 0.0).r / SCULPT_MAX_SIZE;
 }
 
+// https://iquilezles.org/articles/normalsSDF/
+fn estimate_normal_atlas(atlas_position : vec3f) -> vec3f
+{
+    let k : vec2f = vec2f(1.0, -1.0);
+    return normalize( k.xyy * sample_sdf_atlas(atlas_position + k.xyy * DERIVATIVE_STEP) + 
+                      k.yyx * sample_sdf_atlas(atlas_position + k.yyx * DERIVATIVE_STEP) + 
+                      k.yxy * sample_sdf_atlas(atlas_position + k.yxy * DERIVATIVE_STEP) + 
+                      k.xxx * sample_sdf_atlas(atlas_position + k.xxx * DERIVATIVE_STEP) );
+}
+
 fn raymarch(ray_origin_in_atlas_space : vec3f, ray_dir : vec3f, max_distance : f32, has_hit: ptr<function, bool>) -> f32
 {
 	var depth : f32 = 0.0;
@@ -253,6 +263,7 @@ fn compute()
                         let ray_t : f32 = (raymarch_result_distance / SCULPT_TO_ATLAS_CONVERSION_FACTOR) + octants_to_visit[i].distance;
 
                         if (ray_intersection_info.intersected == 0u || ray_t < ray_intersection_info.ray_t) {
+                            let local_normal : vec3f = estimate_normal_atlas(atlas_position);
                             ray_intersection_info.intersected = 1u;
                             ray_intersection_info.tile_pointer = octree.data[octree_index].tile_pointer;
                             ray_intersection_info.sculpt_id = octree.octree_id;
@@ -261,6 +272,7 @@ fn compute()
                             ray_intersection_info.ray_albedo_color = material.albedo;
                             ray_intersection_info.ray_roughness = material.roughness;
                             ray_intersection_info.ray_metallic = material.metallic;
+                            ray_intersection_info.surface_normal = local_normal;
                         }
 
                         // ray_intersection_info.intersected = 1u;

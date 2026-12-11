@@ -827,6 +827,7 @@ void SculptEditor::update(float delta_time)
     last_right_hand_position  = current_right_hand_pos;
 
     haptics_manager->update_contact_info(is_tool_pressed,
+                                         glm::vec3(0.0f),
                                          current_mat.roughness,
                                          current_mat.metallic,
                                          right_hand_velocity); // TODO: hand rotational velocity

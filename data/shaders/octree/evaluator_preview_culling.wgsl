@@ -140,11 +140,11 @@ fn compute(@builtin(workgroup_id) wg_id: vec3u, @builtin(local_invocation_index)
                 let surface_with_preview_interval : vec2f = evaluate_preview_stroke_interval(current_subdivision_interval, prev_interval, brick_center, brick_half_size);
                 let int_distance = abs(distance(prev_interval, surface_with_preview_interval));
 
-                let in_surface_with_preview : bool = surface_with_preview_interval.x < 0.0 && surface_with_preview_interval.y > 0.0;
-                let outside_surface_with_preview : bool = surface_with_preview_interval.x > 0.0 && surface_with_preview_interval.y > 0.0;
-                let fully_inside_surface : bool = prev_interval.x < 0.0 && prev_interval.y < 0.0;
-                let in_surface : bool = prev_interval.x < 0.0 && prev_interval.y > 0.0;
-                let outside_surface : bool = prev_interval.x > 0.0 && prev_interval.y > 0.0;
+                let in_surface_with_preview : bool = surface_with_preview_interval.x < INTERVAL_SURFACE_BOUNDARY&& surface_with_preview_interval.y > INTERVAL_SURFACE_BOUNDARY;
+                let outside_surface_with_preview : bool = surface_with_preview_interval.x > INTERVAL_SURFACE_BOUNDARY&& surface_with_preview_interval.y > INTERVAL_SURFACE_BOUNDARY;
+                let fully_inside_surface : bool = prev_interval.x < INTERVAL_SURFACE_BOUNDARY&& prev_interval.y < INTERVAL_SURFACE_BOUNDARY;
+                let in_surface : bool = prev_interval.x < INTERVAL_SURFACE_BOUNDARY&& prev_interval.y > INTERVAL_SURFACE_BOUNDARY;
+                let outside_surface : bool = prev_interval.x > INTERVAL_SURFACE_BOUNDARY&& prev_interval.y > INTERVAL_SURFACE_BOUNDARY;
 
                 let is_paint : bool = preview_stroke.stroke.operation == OP_SMOOTH_PAINT;
 

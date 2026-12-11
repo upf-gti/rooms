@@ -26,6 +26,8 @@ struct sGPU_RayIntersectionData {
 
     glm::vec3   intersection_albedo;
     uint32_t    pad1;
+    glm::vec3   intersection_normal = {};
+    uint32_t    pad2;
 };
 
 // GPU return data

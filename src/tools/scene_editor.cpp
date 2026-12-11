@@ -269,12 +269,15 @@ void SceneEditor::update(float delta_time)
     SculptManager* sculpt_manager = rooms_renderer->get_sculpt_manager();
     sGPU_RayIntersectionData& intersection_info = sculpt_manager->loaded_results.ray_intersection;
 
-    bool is_touching_sculpt = intersection_info.has_intersected ? intersection_info.ray_t < 0.02f : false;
+    glm::vec3 normal = (intersection_info.intersection_normal);
+
+    bool is_touching_sculpt = intersection_info.has_intersected ? intersection_info.ray_t < 2.f : false;
 
     haptics_manager->update_contact_info(is_touching_sculpt,
-        intersection_info.intersection_roughness,
-        intersection_info.intersection_metallic,
-        right_hand_velocity); // TODO: hand velocity
+                                         normal,
+                                         intersection_info.intersection_roughness,
+                                         intersection_info.intersection_metallic,
+                                         right_hand_velocity);
 }
 
 void SceneEditor::render()
