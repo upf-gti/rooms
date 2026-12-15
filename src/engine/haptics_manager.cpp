@@ -83,27 +83,28 @@ void HapticsManager::update_contact_info(const bool contact, const glm::vec3 sur
     current_status.rumble_low_frequency = (uint8_t)glm::min(std::lerp(min_lowf_rumble, max_lowf_rumble, mat_roughness) * speed_mult_frequency, 255.0f);
 
     // Map the surface bumps to haptic frequency
-    if (stagger_frame_count == 3u && last_surface_normal.length() > 0.0f && surface_normal.length() > 0.0f) {
+    if (contact) {
         float cos_theta  = (glm::dot(surface_normal, last_surface_normal));
         // Square the cosine in order to add a slower curve to the haptics
         float facing = ((cos_theta * cos_theta)) ;
-        spdlog::info("{} : {},{},{}: {},{},{}", facing, last_surface_normal.x, last_surface_normal.y, last_surface_normal.z, surface_normal.x, surface_normal.y, surface_normal.z);
+        //spdlog::info("{} : {},{},{}: {},{},{}", facing, last_surface_normal.x, last_surface_normal.y, last_surface_normal.z, surface_normal.x, surface_normal.y, surface_normal.z);
 
         current_status.rumble_high_frequency = (uint8_t)glm::min(std::lerp(max_highf_rumble, min_highf_rumble, facing) * speed_mult_frequency, 255.0f);
         stagger_frame_count = 0u;
+
+
+        last_surface_normal = surface_normal;
     } else {
         current_status.rumble_high_frequency = 0u;
         stagger_frame_count++;
     }
 
-    // A full metalic surface should give cold feedback, so close, to 0
-    current_status.temperature = (uint8_t)std::lerp(max_temperature, min_temperature, mat_metalness);
-
     if (!contact) {
         last_surface_normal = glm::vec3(0.0f);
-    } else {
-        last_surface_normal = surface_normal;
     }
+
+    // A full metalic surface should give cold feedback, so close, to 0
+    current_status.temperature = (uint8_t)std::lerp(max_temperature, min_temperature, mat_metalness);
 }
 
 
@@ -117,7 +118,7 @@ bool HapticsManager::send_update() {
         // NOTE: UN-COMENT THIS IF YOU WANT TO AVOID SENDING A LOT OF MESSAGES:
         // Since it is UDP and the message can get lost, maybe this is better?
         // If not, we can send each message a certain set of times
-        return true;
+        //return true;
     }
 
     uint8_t HAPTICS_TEMP_DELTA = 4u; // Boundary to signal when a temperature change is significative enought
